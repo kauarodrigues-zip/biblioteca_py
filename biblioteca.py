@@ -26,15 +26,24 @@ class Biblioteca:
             for livro in self.livros:
                 print(livro)
 
-    def buscar(self, titulo):
-        encontrou = False
+    def buscar_t(self, titulo):
         for livro in self.livros:
             if livro.titulo.lower() == titulo.lower():
-                print(livro)
-                encontrou = True
-        if not encontrou:
-            print('Titulo não encontrado no Sistema!')
-    
+                return livro
+        return None
+
+    def buscar_i(self, isbn):
+        for livro in self.livros:
+            if livro.isbn.lower() == isbn.lower():
+                return livro
+        return None
+
+    def buscar_id(self, id_livro):
+        for livro in self.livros:  
+            if livro.id == id_livro:
+                return livro
+        return None
+
     def excluir(self, livro):
         if livro in self.livros:
             print(f'O Livro {livro} foi Excluido com sucesso.')
@@ -66,35 +75,9 @@ class Biblioteca:
             print('Valor Digitado Invalido')
             return
 
-
-'''
-b1 = Biblioteca()
-livro01 = Livro('111','O que há no fim do tunel', 'Daniel Marlon', 'Suspense', '21-12-2017')
-livro02 = Livro('222','Corrida Maluca', 'Ronald Lesser', 'Cartoon', '04-08-1999')
-livro03 = Livro('333','Turma da mônica', 'Mauricio de Sousa', 'Cartoon', '14-02-2004')
-livro04 = Livro('444','Código Limpo', 'Lewis David', 'Programação', '28-11-2012')
-livro05 = Livro('555','Formula 1', 'Donald Oscar', 'Corrida', '15-03-2019')
-b1.listar()
-b1.cadastrar(livro01)
-b1.cadastrar(livro02)
-b1.cadastrar(livro03)
-b1.cadastrar(livro04)
-b1.cadastrar(livro05)
-b1.listar()
-print()
-print('Buscando Titulos:')
-b1.buscar(input('Digite o Titulo do livro: '))
-print()
-b1.listar()
-b1.excluir(livro02)
-b1.listar()
-print()
-b1.editar(livro01)
-b1.listar()
-'''
 ini = True
+biblioteca = Biblioteca()
 while ini:
-    biblioteca = Biblioteca()
     print('=================================')
     print('BIBLIOTECA VIRTUAL')
     print('=================================')
@@ -105,11 +88,64 @@ while ini:
     print('3 - BUSCAR LIVRO')
     print('4 - EDITAR LIVRO')
     print('5 - EXCLUIR LIVRO')
-    print('5 - SAIR DA BIBLIOTECA VIRTUAL')
+    print('6 - SAIR DA BIBLIOTECA VIRTUAL')
     print('=================================')
-    menu = int(input('ESCOLHA UMA DAS OPÇÕES: '))
-    
-
-
-
-        
+    try:
+        menu = int(input('ESCOLHA UMA DAS OPÇÕES: '))
+        match menu:
+            case 1:
+                isbn = input('Digite o ISBN do livro: ')
+                titulo = input('Digite o Título do livro: ')
+                autor = input('Digite o nome e sobrenome do Autor do livro: ')
+                categoria = input('Digite a categoria do livro: ')
+                publicacao = input('Digite a data de Publicação do livro: ')
+                livro = Livro(isbn, titulo, autor, categoria, publicacao)
+                biblioteca.cadastrar(livro)
+            case 2:
+                biblioteca.listar()
+            case 3:
+                print('=================================')
+                print('DESEJA BUSCAR POR:')
+                print('1 - Título')
+                print('2 - ISBN')
+                print('=================================')
+                try:
+                    res = int(input('SELECIONE UMA DAS OPÇÕES: '))
+                    match res:
+                        case 1:
+                            livro = biblioteca.buscar_t(input('Digite o Título do Livro: '))
+                            if livro:
+                                print(livro)
+                            else:
+                                print("Livro não encontrado")
+                        case 2:
+                            livro = biblioteca.buscar_i(input('Digite o ISBN do Livro: '))
+                            if livro:
+                                print(livro)
+                            else:
+                                print("Livro não encontrado")
+                        case _:
+                            print('Opção invalida!')
+                except ValueError:
+                    print('Valor Digitado Invalido!')
+            case 4:
+                biblioteca.listar()
+                livro = biblioteca.buscar_id(int(input('Digite o id do Livro que deseja editar: ')))
+                if livro:
+                    biblioteca.editar(livro)
+                else:
+                    print('Livro não encontrado')
+            case 5:
+                biblioteca.listar()
+                livro = biblioteca.buscar_id(int(input('Digite o id do Livro que deseja excluir: ')))
+                if livro:
+                    biblioteca.excluir(livro)
+                else:
+                    print('Livro não encontrado')
+            case 6:
+                print('SAINDO DA BILBIOTECA VIRTUAL...')
+                ini = False
+            case _:
+                print('OPÇÃO INVALIDA!')
+    except ValueError:
+        print('Valor inválido!')
